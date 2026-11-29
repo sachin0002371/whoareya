@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  passwordHash String
+  name         String
+  avatar       String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  gameResults  GameResult[]
+}
+
+model Player {
+  id              String       @id @default(cuid())
+  name            String
+  surname         String
+  category        String
+  nationality     String
+  nationalityCode String
+  league          String?
+  leagueId        String?
+  club            String?
+  position        String
+  age             Int
+  shirtNumber     Int?
+  imageUrl        String
+  clue1           String?
+  clue2           String?
+  clue3           String?
+  createdAt       DateTime     @default(now())
+  dailyQuizzes    DailyQuiz[]
+  gameResults     GameResult[]
+
+  @@index([category])
+  @@index([leagueId])
+  @@index([surname])
+}
+
+model DailyQuiz {
+  id        String   @id @default(cuid())
+  date      String
+  playerId  String
+  category  String
+  createdAt DateTime @default(now())
+  player    Player   @relation(fields: [playerId], references: [id])
+
+  @@unique([date, category])
+  @@index([date])
+  @@index([category])
+}
+
+model GameResult {
+  id           String   @id @default(cuid())
+  userId       String?
+  playerId     String
+  category     String
+  date         String
+  guesses      String
+  guessCount   Int
+  won          Boolean
+  mode         String
+  revealedClue Boolean  @default(false)
+  completedAt  DateTime @default(now())
+  player       Player   @relation(fields: [playerId], references: [id])
+  user         User?    @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([date])
+  @@index([category])
+}
